@@ -16,17 +16,30 @@
 #gameui{display:none;position:fixed;inset:0;pointer-events:none}.gamebadge{position:absolute;top:86px;left:28px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px);padding:12px 15px;border-radius:14px;font-size:12px}.gamebadge b{color:var(--mint)}.gamecontrols{position:absolute;right:25px;top:86px;display:flex;gap:8px;pointer-events:auto}.gamecontrols button{pointer-events:auto}.crosshair{position:absolute;left:50%;top:50%;width:7px;height:7px;border:1px solid #fff9;border-radius:50%;transform:translate(-50%,-50%);display:none}.mobilepad{display:none;position:absolute;bottom:28px;left:24px;gap:8px;pointer-events:auto}.mobilepad button{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--glass);color:white;font-size:18px;touch-action:none}
 @media(max-width:650px){.top{top:15px;left:15px;right:15px}.brand b{font-size:15px}.topright .pill{display:none}.hero{left:7%;top:23%}h1{letter-spacing:-3px}.intro{font-size:13px;max-width:310px}.bottom{left:15px;right:15px;bottom:14px}.stats{gap:10px;padding:10px}.stat strong{font-size:13px}.hint{max-width:170px;line-height:1.5}.mobilepad{display:flex;flex-direction:column}.mobilepad .middle{display:flex;gap:8px}.gamebadge{left:14px;top:72px}.gamecontrols{right:14px;top:72px}.gamecontrols .pill{display:none}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js"}}</script>
+<script>
+function showBootError(message){
+ const panel=document.getElementById('boot-error');
+ if(panel){panel.style.display='grid';panel.querySelector('p').textContent=message||'3D oyun motoru yüklenemedi. İnternet bağlantısını kontrol edip sayfayı yenile.';}
+}
+window.addEventListener('error',e=>showBootError(e.message||'Oyun başlatılırken bir hata oluştu.'));
+window.addEventListener('unhandledrejection',e=>showBootError(e.reason?.message||'3D motor yüklenemedi.'));
+</script>
 </head>
 <body>
 <div id="world"></div><div class="vignette" id="vignette"></div>
+<div id="boot-error" style="display:none;position:fixed;inset:0;z-index:20;place-items:center;background:#101b2a;color:#fff;padding:24px;text-align:center">
+ <div style="max-width:520px;border:1px solid #ffffff30;background:#17283b;padding:28px;border-radius:20px">
+  <h2>WORLDIA yüklenemedi</h2><p style="color:#c4d3df;line-height:1.6">3D oyun motoru başlatılamadı. İnternet bağlantısını kontrol edip sayfayı yenile.</p>
+  <button onclick="location.reload()" style="padding:12px 18px;border:0;border-radius:10px;font-weight:700">Yeniden dene</button>
+ </div>
+</div>
 <header class="top"><div class="brand"><div class="mark">W</div><div><b>WORLDIA</b><small>THE WORLD IS YOURS</small></div></div><div class="topright"><div class="pill">✦ <span>ÖN ALFA</span> · 0.1.0</div><button class="iconbtn" id="sound" aria-label="Ses">♫</button></div></header>
 <section class="hero" id="hero"><div class="eyebrow">Sınırların ötesinde</div><h1>Bir dünya.<br><em>Bin hikâye.</em></h1><p class="intro">Uzak diyarlara yolculuk et. Unutulmuş patikaları keşfet, gökyüzündeki adalara ulaş ve kendi hikâyeni yaz.</p><div class="actions"><button class="primary" id="play">DÜNYAYI KEŞFET&nbsp; ↗</button><button class="secondary" id="about">WORLDIA NEDİR?</button></div></section>
 <div class="bottom" id="bottom"><div class="hint">⌨ <b>W A S D</b> keşfet · <b>Fare</b> etrafa bak<br>İlk yolculuğuna hazır mısın?</div><div class="stats"><div class="stat"><strong>∞</strong><small>Keşif</small></div><div class="stat"><strong>01</strong><small>Başlangıç bölgesi</small></div><div class="stat"><strong>✧</strong><small>Macera</small></div></div></div>
 <div id="gameui"><div class="gamebadge">BÖLGE: <b>YILDIZ ÇAYIRI</b> &nbsp;·&nbsp; <span id="modeLabel">ÜÇÜNCÜ ŞAHIS</span></div><div class="gamecontrols"><button class="pill" id="camera">◉ Kamera: 3. şahıs</button><button class="pill" id="exit">⤴ Ana menü</button></div><div class="crosshair" id="crosshair"></div><div class="mobilepad"><button data-key="w">▲</button><div class="middle"><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div></div></div>
 <div class="modal" id="modal"><div class="panel"><h2 id="modalTitle">WORLDIA'ya hoş geldin</h2><p id="modalText">Bu ilk keşif sürümünde başlangıç bölgesinde özgürce dolaşabilir, kamerayı değiştirebilir ve çevreni keşfedebilirsin.</p><div class="row"><button class="primary" id="modalOk">Anladım</button><button class="secondary" id="modalClose">Kapat</button></div></div></div>
 <script type="module">
-import * as THREE from 'three';
+const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js').catch(() => import('https://unpkg.com/three@0.161.0/build/three.module.js'));
 const root=document.querySelector('#world');let scene,camera,renderer,clock,player,playerGroup,third=true,playing=false,started=false,audioOn=false;
 const keys={};const colliders=[];const mats={};let armPivots=[];let legPivots=[];
 function mat(color,roughness=1){return new THREE.MeshStandardMaterial({color,roughness})}
