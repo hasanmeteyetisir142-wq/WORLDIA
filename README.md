@@ -5,6 +5,8 @@ WORLDIA is an original browser-based 3D fantasy exploration project.
 ## Current prototype
 
 - Three.js powered 3D starting region: **Yıldız Çayırı**
+- Detailed stylized fantasy traveler with layered clothing, hair, face details, cape and backpack
+- Basic procedural walk/run limb animation
 - Third-person and first-person camera toggle
 - WASD movement, mouse look, jump, sprint
 - Procedurally arranged trees, rocks, flowers, mountains, floating islands, clouds and an ancient arch
@@ -27,10 +29,10 @@ Three.js is loaded from jsDelivr, so an internet connection is required.
 
 ## Roadmap
 
-1. Character model and animation system
+1. Improve character animation and add selectable original heroes
 2. Terrain streaming and distinct biomes
 3. Inventory, quests and collectibles
-4. Creatures and safe combat mechanics
+4. Friendly creatures, environmental puzzles and challenges
 5. Building and crafting
 6. Server-authoritative multiplayer
 
