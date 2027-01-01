@@ -31,8 +31,8 @@ function showBootError(message){
  const panel=document.getElementById('boot-error');
  if(panel){panel.style.display='grid';panel.querySelector('p').textContent=message||'3D oyun motoru yüklenemedi. İnternet bağlantısını kontrol edip sayfayı yenile.';}
 }
-window.addEventListener('error',e=>showBootError(e.message||'Oyun başlatılırken bir hata oluştu.'));
-window.addEventListener('unhandledrejection',e=>showBootError(e.reason?.message||'3D motor yüklenemedi.'));
+window.addEventListener('error',e=>showBootError([e.message||'Oyun başlatılırken bir hata oluştu.',e.filename?e.filename+':'+e.lineno+':'+e.colno:''].filter(Boolean).join('\n')));
+window.addEventListener('unhandledrejection',e=>{const r=e.reason;showBootError(r?.stack||r?.message||String(r||'3D motor yüklenemedi.'));});
 </script>
 </head>
 <body>
