@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -42,16 +42,33 @@ jobs:
       - name: Export Windows 32-bit
         run: "$HOME/godot/Godot_v4.8-stable_linux.x86_64" --headless --path . --export-release "Windows 32-bit" build/WORLDIA-32.exe
 
-      - name: Upload 64-bit game
+      - name: Package Windows downloads
+        run: |
+          cd build
+          zip WORLDIA-64.zip WORLDIA-64.exe
+          zip WORLDIA-32.zip WORLDIA-32.exe
+
+      - name: Upload 64-bit package
         uses: actions/upload-artifact@v4
         with:
           name: WORLDIA-Windows-64-bit
-          path: build/WORLDIA-64.exe
+          path: build/WORLDIA-64.zip
           if-no-files-found: error
 
-      - name: Upload 32-bit game
+      - name: Upload 32-bit package
         uses: actions/upload-artifact@v4
         with:
           name: WORLDIA-Windows-32-bit
-          path: build/WORLDIA-32.exe
+          path: build/WORLDIA-32.zip
           if-no-files-found: error
+
+      - name: Publish downloadable GitHub release
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="alpha-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" build/WORLDIA-32.zip build/WORLDIA-64.zip \
+            --title "WORLDIA Ön Alfa ${GITHUB_RUN_NUMBER}" \
+            --notes "WORLDIA Windows paketleri. 32-bit ve 64-bit sürümünüzü seçin." \
+            --latest
