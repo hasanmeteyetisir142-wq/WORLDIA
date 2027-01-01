@@ -78,12 +78,11 @@ func _update_camera() -> void:
 	camera.rotation.x = pitch
 	if first_person:
 		camera.position = Vector3(0.0, 0.12, 0.0)
-		visual_root.visible = false if is_instance_valid(visual_root) else false
 	else:
 		camera.position = Vector3(0.0, 1.0, 6.2)
 		camera.rotation.x = pitch + 0.12
-		if is_instance_valid(visual_root):
-			visual_root.visible = true
+	if is_instance_valid(visual_root):
+		visual_root.visible = not first_person
 
 func _build_character() -> void:
 	visual_root = Node3D.new()
