@@ -57,14 +57,57 @@ function makeWorld(){
  const flowerMat=[mat('#f6c5a5'),mat('#f7e7a0'),mat('#d8c3f6')];for(let i=0;i<180;i++){const x=(Math.random()-.5)*65,z=(Math.random()-.5)*65;if(Math.hypot(x+19,z+13)<20)continue;const f=mesh(new THREE.SphereGeometry(.12,6,5),flowerMat[i%3],x,.12,z);f.scale.y=.65}
  // clouds
  for(let i=0;i<12;i++){const c=new THREE.Group();c.position.set((Math.random()-.5)*130,28+Math.random()*17,-50-Math.random()*80);scene.add(c);for(let j=0;j<5;j++){const q=mesh(new THREE.SphereGeometry(2.5+Math.random()*2,10,8),new THREE.MeshBasicMaterial({color:'#f5fbff',transparent:true,opacity:.42}),j*2,Math.random()*1.2,0,c);q.scale.y=.55}}
- // player
- player=new THREE.Group();player.position.set(0,0,7);scene.add(player);playerGroup=new THREE.Group();player.add(playerGroup);
- const body=mesh(new THREE.CapsuleGeometry(.48,.95,5,10),mat('#426f86'),0,1.12,0,playerGroup);body.castShadow=true;
- const head=mesh(new THREE.SphereGeometry(.36,16,12),mat('#e9c5a4'),0,2.05,0,playerGroup);
- const hair=mesh(new THREE.SphereGeometry(.37,12,8,0,Math.PI*2,0,Math.PI*.58),mat('#443b45'),0,2.18,-.03,playerGroup);
- const scarf=mesh(new THREE.TorusGeometry(.39,.09,8,16),mat('#e6ad6b'),0,1.72,0,playerGroup);scarf.rotation.x=Math.PI/2;
- const cape=mesh(new THREE.ConeGeometry(.58,1.25,8),mat('#8b78b8'),0,.8,-.42,playerGroup);cape.rotation.x=-.2;
- for(const side of [-1,1]){const arm=mesh(new THREE.CapsuleGeometry(.13,.58,4,8),mat('#d7b08c'),side*.57,1.25,0,playerGroup);arm.rotation.z=side*-.18;const leg=mesh(new THREE.CapsuleGeometry(.16,.58,4,8),mat('#34485d'),side*.22,.35,0,playerGroup);leg.position.z=.02}
+ // PLAYER — daha ayrıntılı, anime-fantastik gezgin
+ player=new THREE.Group();player.position.set(0,0,7);scene.add(player);
+ playerGroup=new THREE.Group();player.add(playerGroup);
+ const skin=mat('#f0c9a7'), hairMat=mat('#26364b'), hairLight=mat('#3d5870');
+ const coat=mat('#277b83'), coatDark=mat('#194c63'), trim=mat('#e9c77d');
+ const trousers=mat('#35475f'), boots=mat('#26364b'), capeMat=mat('#d58a69');
+ // gövde ve bel
+ mesh(new THREE.CapsuleGeometry(.39,.72,6,12),coat,0,1.28,0,playerGroup);
+ mesh(new THREE.SphereGeometry(.34,12,10),coatDark,0,.82,0,playerGroup);
+ mesh(new THREE.TorusGeometry(.34,.055,8,20),trim,0,.91,0,playerGroup).rotation.x=Math.PI/2;
+ // tunik ön paneli ve çapraz omuz kayışı
+ const chest=mesh(new THREE.BoxGeometry(.42,.68,.055),coatDark,0,1.28,-.365,playerGroup);
+ const sash=mesh(new THREE.BoxGeometry(.13,1.02,.075),trim,.17,1.32,-.37,playerGroup);sash.rotation.z=-.28;
+ // boyun, yüz ve saç
+ mesh(new THREE.CylinderGeometry(.13,.15,.2,10),skin,0,1.83,0,playerGroup);
+ mesh(new THREE.SphereGeometry(.34,20,16),skin,0,2.12,-.015,playerGroup);
+ const cap=mesh(new THREE.SphereGeometry(.365,18,12,0,Math.PI*2,0,Math.PI*.62),hairMat,0,2.23,.005,playerGroup);cap.scale.set(1.04,1,.98);
+ // uzun arka saç ve öne düşen perçemler
+ const backHair=mesh(new THREE.CapsuleGeometry(.22,.65,5,8),hairMat,0,1.92,.22,playerGroup);backHair.rotation.x=-.12;
+ for(let i=0;i<5;i++){const bang=mesh(new THREE.ConeGeometry(.115,.48,7),i%2?hairMat:hairLight,-.22+i*.11,2.04,-.27,playerGroup);bang.rotation.x=-.22;bang.rotation.z=(i-2)*-.13}
+ for(const side of [-1,1]){const lock=mesh(new THREE.CapsuleGeometry(.09,.48,4,7),hairMat,side*.29,1.98,-.02,playerGroup);lock.rotation.z=side*-.16}
+ // gözler, kaşlar ve küçük kulaklar
+ for(const side of [-1,1]){
+  mesh(new THREE.SphereGeometry(.045,10,8),mat('#263747'),side*.13,2.13,-.318,playerGroup);
+  mesh(new THREE.SphereGeometry(.065,9,7),skin,side*.34,2.1,0,playerGroup);
+  const brow=mesh(new THREE.BoxGeometry(.09,.025,.025),hairMat,side*.13,2.22,-.315,playerGroup);brow.rotation.z=side*-.08;
+ }
+ // omuz pelerini ve sırt çantası
+ const cape=mesh(new THREE.ConeGeometry(.58,1.15,9),capeMat,0,.95,.34,playerGroup);cape.rotation.x=-Math.PI+.22;cape.scale.set(1,.95,.55);
+ mesh(new THREE.BoxGeometry(.42,.48,.24),mat('#a97850'),0,1.27,.39,playerGroup);
+ mesh(new THREE.BoxGeometry(.25,.08,.27),trim,0,1.48,.42,playerGroup);
+ // omuz parçaları, hareketli kollar ve eldivenler
+ const armPivots=[];
+ for(const side of [-1,1]){
+  const pivot=new THREE.Group();pivot.position.set(side*.43,1.58,0);playerGroup.add(pivot);armPivots.push(pivot);
+  const sleeve=mesh(new THREE.CapsuleGeometry(.145,.48,5,9),coat,0,-.31,0,pivot);sleeve.rotation.z=side*.08;
+  mesh(new THREE.SphereGeometry(.19,10,8),trim,0,-.04,0,pivot);
+  mesh(new THREE.SphereGeometry(.13,10,8),skin,0,-.64,-.015,pivot);
+  mesh(new THREE.BoxGeometry(.29,.11,.3),coatDark,0,-.05,0,pivot);
+ }
+ // hareketli bacaklar ve botlar
+ const legPivots=[];
+ for(const side of [-1,1]){
+  const pivot=new THREE.Group();pivot.position.set(side*.2,.77,0);playerGroup.add(pivot);legPivots.push(pivot);
+  mesh(new THREE.CapsuleGeometry(.17,.48,5,9),trousers,0,-.28,0,pivot);
+  mesh(new THREE.BoxGeometry(.3,.22,.43),boots,0,-.62,-.075,pivot);
+  mesh(new THREE.BoxGeometry(.3,.045,.44),trim,0,-.53,-.075,pivot);
+ }
+ // küçük omuz çantası detayı
+ mesh(new THREE.SphereGeometry(.13,10,8),mat('#d6a45e'),-.48,1.25,.12,playerGroup);
+
 }
 function showModal(title,text){document.querySelector('#modalTitle').textContent=title;document.querySelector('#modalText').textContent=text;document.querySelector('#modal').classList.add('open')}
 function enter(){playing=true;started=true;document.querySelector('#hero').style.display='none';document.querySelector('#bottom').style.display='none';document.querySelector('#vignette').style.display='none';document.querySelector('#gameui').style.display='block';document.querySelector('#crosshair').style.display=third?'none':'block';document.querySelector('#modeLabel').textContent=third?'ÜÇÜNCÜ ŞAHIS':'BİRİNCİ ŞAHIS';document.querySelector('#camera').textContent='◉ Kamera: '+(third?'3.':'1.')+' şahıs';}
@@ -81,7 +124,7 @@ document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addE
 renderer.domElement.addEventListener('click',()=>{if(playing&&!document.querySelector('#modal').classList.contains('open'))renderer.domElement.requestPointerLock?.()});
 let yaw=0,pitch=-.15,velocityY=0,onGround=true;
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer?.domElement){yaw-=e.movementX*.0025;pitch=Math.max(-.9,Math.min(.65,pitch-e.movementY*.002))}});
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(playing){const forward=(keys.w?1:0)-(keys.s?1:0),side=(keys.d?1:0)-(keys.a?1:0);const moving=forward!==0||side!==0;if(moving){const speed=keys.shift?12:7;const dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const right=new THREE.Vector3(dir.z,0,-dir.x);player.position.addScaledVector(dir,-forward*speed*dt);player.position.addScaledVector(right,side*speed*dt);playerGroup.rotation.y=Math.atan2(-dir.x*forward+right.x*side, -dir.z*forward-right.z*side);playerGroup.position.y=Math.sin(performance.now()*.012)*.045}if(keys[' ']&&onGround){velocityY=8;onGround=false}velocityY-=20*dt;player.position.y+=velocityY*dt;if(player.position.y<0){player.position.y=0;velocityY=0;onGround=true}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(playing){const forward=(keys.w?1:0)-(keys.s?1:0),side=(keys.d?1:0)-(keys.a?1:0);const moving=forward!==0||side!==0;if(moving){const speed=keys.shift?12:7;const dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));const right=new THREE.Vector3(dir.z,0,-dir.x);player.position.addScaledVector(dir,-forward*speed*dt);player.position.addScaledVector(right,side*speed*dt);playerGroup.rotation.y=Math.atan2(-dir.x*forward+right.x*side, -dir.z*forward-right.z*side);playerGroup.position.y=Math.sin(performance.now()*.012)*.045;const stride=Math.sin(performance.now()*.012*(keys.shift?1.45:1))*(moving?.62:0);legPivots[0].rotation.x=stride;legPivots[1].rotation.x=-stride;armPivots[0].rotation.x=-stride*.72;armPivots[1].rotation.x=stride*.72}if(keys[' ']&&onGround){velocityY=8;onGround=false}velocityY-=20*dt;player.position.y+=velocityY*dt;if(player.position.y<0){player.position.y=0;velocityY=0;onGround=true}
  const target=new THREE.Vector3(player.position.x,player.position.y+(third?2.0:2.15),player.position.z);if(third){const offset=new THREE.Vector3(Math.sin(yaw)*7,3.2+pitch*3,Math.cos(yaw)*7);camera.position.lerp(target.clone().add(offset),1-Math.pow(.001,dt));camera.lookAt(target)}else{camera.position.copy(target);camera.position.y+=.1;camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch}
  }else{const t=clock.elapsedTime;camera.position.set(Math.sin(t*.055)*78,27+Math.sin(t*.12)*2,Math.cos(t*.055)*78);camera.lookAt(0,4,0)}
  renderer.render(scene,camera)}
