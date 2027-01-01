@@ -67,20 +67,31 @@ function makeTree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);g.sca
 function makeRock(x,z,s){const r=mesh(new THREE.DodecahedronGeometry(s,0),mat('#778b91'),x,s*.45,z);r.rotation.set(Math.random(),Math.random(),Math.random());}
 function makeIsland(x,y,z,s){const group=new THREE.Group();group.position.set(x,y,z);group.scale.setScalar(s);scene.add(group);const top=mesh(new THREE.CylinderGeometry(3.8,1.25,2.2,7,1),mat('#527d65'),0,0,0,group);top.position.y=0;const grass=mesh(new THREE.CylinderGeometry(3.9,3.9,.18,7),mat('#8bbd7c'),0,1.12,0,group);for(let i=0;i<4;i++)makeTreeIn(group,Math.cos(i*1.57)*2,1.2,Math.sin(i*1.57)*2,.45);return group}
 function makeTreeIn(parent,x,y,z,s){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(s);parent.add(g);mesh(new THREE.CylinderGeometry(.13,.2,1.2,6),mat('#79523a'),0,.6,0,g);mesh(new THREE.ConeGeometry(.8,1.8,7),mat('#438b69'),0,1.8,0,g)}
+function makeGroundTexture(){
+ const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');
+ x.fillStyle='#668d62';x.fillRect(0,0,512,512);
+ for(let i=0;i<18000;i++){const px=Math.random()*512,py=Math.random()*512,r=.5+Math.random()*2.8;const v=Math.floor(75+Math.random()*75);x.fillStyle='rgba('+v+','+(v+35)+','+(v-18)+','+(.08+Math.random()*.22)+')';x.beginPath();x.arc(px,py,r,0,Math.PI*2);x.fill()}
+ for(let i=0;i<80;i++){x.strokeStyle='rgba(190,174,125,.10)';x.lineWidth=1+Math.random()*4;x.beginPath();x.moveTo(Math.random()*512,Math.random()*512);x.lineTo(Math.random()*512,Math.random()*512);x.stroke()}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(12,12);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+function makeSkyEnvironment(){
+ const faces=[];for(let face=0;face<6;face++){const c=document.createElement('canvas');c.width=128;c.height=128;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,'#8bbbd2');g.addColorStop(.55,'#d8e7df');g.addColorStop(1,'#f4e8d1');x.fillStyle=g;x.fillRect(0,0,128,128);faces.push(c)}
+ const tex=new THREE.CubeTexture(faces);tex.needsUpdate=true;return tex;
+}
 function makeWorld(){
- scene=new THREE.Scene();scene.background=new THREE.Color('#9bc7d5');scene.fog=new THREE.FogExp2('#b2d2d4',.008);
+ scene=new THREE.Scene();scene.background=new THREE.Color('#9bc7d5');scene.fog=new THREE.FogExp2('#b2d2d4',.0045);scene.environment=makeSkyEnvironment();
  camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
- renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;root.appendChild(renderer.domElement);
+ renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;root.appendChild(renderer.domElement);
  clock=new THREE.Clock();for(let i=0;i<9;i++)addCrystal((i%3-1)*8+4,Math.floor(i/3)*-8-4);scene.add(new THREE.HemisphereLight('#e8f5ff','#627d69',2));
- const sun=new THREE.DirectionalLight('#fff1d2',3.1);sun.position.set(-45,65,35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;scene.add(sun);
- const ground=mesh(new THREE.PlaneGeometry(400,400,90,90),mat('#6f9b72'),0,-.25,0);ground.rotation.x=-Math.PI/2;
+ const sun=new THREE.DirectionalLight('#fff1d2',3.1);sun.position.set(-45,65,35);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;scene.add(sun);
+ const groundMat=new THREE.MeshStandardMaterial({color:'#ffffff',map:makeGroundTexture(),roughness:1});const ground=mesh(new THREE.PlaneGeometry(600,600,140,140),groundMat,0,-.25,0);ground.rotation.x=-Math.PI/2;
  // gentle rolling terrain
- const pos=ground.geometry.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i);pos.setZ(i,Math.sin(x*.055)*.55+Math.cos(y*.045)*.65+Math.sin((x+y)*.025)*.5)}ground.geometry.computeVertexNormals();
- const water=mesh(new THREE.CircleGeometry(18,64),new THREE.MeshStandardMaterial({color:'#61b8c2',roughness:.22,metalness:.12}),-19,.02,-13);water.rotation.x=-Math.PI/2;
- for(let i=0;i<100;i++){let x=(Math.random()-.5)*130,z=(Math.random()-.5)*130;if(Math.hypot(x+19,z+13)<20)continue;makeTree(x,z,.65+Math.random()*.8)}
- for(let i=0;i<38;i++){let x=(Math.random()-.5)*100,z=(Math.random()-.5)*100;makeRock(x,z,.35+Math.random()*.85)}
+ const pos=ground.geometry.attributes.position;for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i);const hills=Math.sin(x*.022)*2.1+Math.cos(y*.018)*2.4+Math.sin((x+y)*.012)*1.6;const ridges=Math.sin(x*.075+Math.cos(y*.03))*0.55+Math.cos(y*.06)*.45;pos.setZ(i,hills+ridges)}ground.geometry.computeVertexNormals();
+ const water=mesh(new THREE.CircleGeometry(18,64),new THREE.MeshPhysicalMaterial({color:'#4dabb5',roughness:.16,metalness:.32,clearcoat:1,clearcoatRoughness:.08,envMap:scene.environment,envMapIntensity:1.35}),-19,.02,-13);water.rotation.x=-Math.PI/2;
+ for(let i=0;i<230;i++){let x=(Math.random()-.5)*250,z=(Math.random()-.5)*250;if(Math.hypot(x+19,z+13)<20)continue;makeTree(x,z,.65+Math.random()*.8)}
+ for(let i=0;i<90;i++){let x=(Math.random()-.5)*220,z=(Math.random()-.5)*220;makeRock(x,z,.35+Math.random()*.85)}
  // distant mountains
- for(let i=0;i<18;i++){const a=i/18*Math.PI*2,r=83+Math.random()*15,h=17+Math.random()*20;const m=mesh(new THREE.ConeGeometry(8+Math.random()*8,h,7),mat(i%2?'#718d91':'#849b9b'),Math.cos(a)*r,h/2-2,Math.sin(a)*r);m.rotation.y=Math.random()*2}
+ for(let i=0;i<28;i++){const a=i/28*Math.PI*2,r=125+Math.random()*25,h=24+Math.random()*35;const m=mesh(new THREE.ConeGeometry(8+Math.random()*8,h,7),mat(i%2?'#718d91':'#849b9b'),Math.cos(a)*r,h/2-2,Math.sin(a)*r);m.rotation.y=Math.random()*2}
  // floating islands
  makeIsland(-28,25,-35,1.5);makeIsland(25,34,-46,1.1);makeIsland(44,22,13,.85);
  // ancient arch & stones
