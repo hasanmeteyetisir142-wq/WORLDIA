@@ -28,7 +28,7 @@
 <script type="module">
 import * as THREE from 'three';
 const root=document.querySelector('#world');let scene,camera,renderer,clock,player,playerGroup,third=true,playing=false,started=false,audioOn=false;
-const keys={};const colliders=[];const mats={};
+const keys={};const colliders=[];const mats={};let armPivots=[];let legPivots=[];
 function mat(color,roughness=1){return new THREE.MeshStandardMaterial({color,roughness})}
 function mesh(geo,material,x,y,z,parent=scene){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function makeTree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);scene.add(g);mesh(new THREE.CylinderGeometry(.22,.38,2.5,7),mat('#76533e'),0,1.25,0,g);for(let i=0;i<3;i++){const y=2+i*.72;const crown=mesh(new THREE.IcosahedronGeometry(1.35-i*.17,1),mat(i===1?'#4f9c78':'#367e68'),0,y,0,g);crown.scale.set(1.05,.9,1.0);crown.rotation.y=i*.7;}return g}
@@ -89,7 +89,7 @@ function makeWorld(){
  mesh(new THREE.BoxGeometry(.42,.48,.24),mat('#a97850'),0,1.27,.39,playerGroup);
  mesh(new THREE.BoxGeometry(.25,.08,.27),trim,0,1.48,.42,playerGroup);
  // omuz parçaları, hareketli kollar ve eldivenler
- const armPivots=[];
+ armPivots=[];
  for(const side of [-1,1]){
   const pivot=new THREE.Group();pivot.position.set(side*.43,1.58,0);playerGroup.add(pivot);armPivots.push(pivot);
   const sleeve=mesh(new THREE.CapsuleGeometry(.145,.48,5,9),coat,0,-.31,0,pivot);sleeve.rotation.z=side*.08;
@@ -98,7 +98,7 @@ function makeWorld(){
   mesh(new THREE.BoxGeometry(.29,.11,.3),coatDark,0,-.05,0,pivot);
  }
  // hareketli bacaklar ve botlar
- const legPivots=[];
+ legPivots=[];
  for(const side of [-1,1]){
   const pivot=new THREE.Group();pivot.position.set(side*.2,.77,0);playerGroup.add(pivot);legPivots.push(pivot);
   mesh(new THREE.CapsuleGeometry(.17,.48,5,9),trousers,0,-.28,0,pivot);
