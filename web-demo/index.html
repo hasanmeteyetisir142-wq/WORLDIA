@@ -60,7 +60,7 @@ window.addEventListener('unhandledrejection',e=>{const r=e.reason;showBootError(
 <script type="module">
 const THREE = await import('https://esm.sh/three@0.161.0').catch(() => import('https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js')).catch(() => import('https://unpkg.com/three@0.161.0/build/three.module.js'));
 const root=document.querySelector('#world');let scene,camera,renderer,clock,player,playerGroup,third=true,playing=false,started=false,audioOn=false;
-const keys={};const colliders=[];const mats={};let armPivots=[];let legPivots=[];
+const keys={};const colliders=[];const mats={};let armPivots=[];let legPivots=[];let swordModel=null;
 function mat(color,roughness=1){return new THREE.MeshStandardMaterial({color,roughness})}
 function mesh(geo,material,x,y,z,parent=scene){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=false;parent.add(o);return o}
 function makeTree(x,z,s=1){const g=new THREE.Group();g.position.set(x,terrainHeight(x,z),z);g.scale.setScalar(s);scene.add(g);mesh(new THREE.CylinderGeometry(.22,.38,2.5,7),mat('#76533e'),0,1.25,0,g);for(let i=0;i<3;i++){const y=2+i*.72;const crown=mesh(new THREE.IcosahedronGeometry(1.35-i*.17,1),mat(i===1?'#4f9c78':'#367e68'),0,y,0,g);crown.scale.set(1.05,.9,1.0);crown.rotation.y=i*.7;}return g}
@@ -155,7 +155,7 @@ function makeWorld(){
   mesh(new THREE.SphereGeometry(.13,10,8),skin,0,-.64,-.015,pivot);
   mesh(new THREE.BoxGeometry(.29,.11,.3),coatDark,0,-.05,0,pivot);
  }
- const sword=new THREE.Group();sword.position.set(.08,-.64,-.04);armPivots[1].add(sword);mesh(new THREE.BoxGeometry(.12,.86,.075),mat('#b9e6ef'),0,.43,-.02,sword);mesh(new THREE.BoxGeometry(.38,.1,.13),trim,0,-.02,-.02,sword);mesh(new THREE.CylinderGeometry(.045,.055,.3,8),mat('#684631'),0,-.2,-.02,sword);
+ swordModel=new THREE.Group();swordModel.position.set(.08,-.64,-.04);armPivots[1].add(swordModel);mesh(new THREE.BoxGeometry(.12,.86,.075),mat('#b9e6ef'),0,.43,-.02,swordModel);mesh(new THREE.BoxGeometry(.38,.1,.13),trim,0,-.02,-.02,swordModel);mesh(new THREE.CylinderGeometry(.045,.055,.3,8),mat('#684631'),0,-.2,-.02,swordModel);
  // hareketli bacaklar ve botlar
  legPivots=[];
  for(const side of [-1,1]){
@@ -171,7 +171,7 @@ function makeWorld(){
 function showModal(title,text){document.querySelector('#modalTitle').textContent=title;document.querySelector('#modalText').textContent=text;document.querySelector('#modal').classList.add('open')}
 function enter(){playing=true;started=true;document.querySelector('#gamebar').style.display='flex';document.querySelector('#progressHud').style.display='block';document.querySelector('#hero').style.display='none';document.querySelector('#bottom').style.display='none';document.querySelector('#vignette').style.display='none';document.querySelector('#gameui').style.display='block';document.querySelector('#crosshair').style.display=third?'none':'block';document.querySelector('#modeLabel').textContent=third?'ÜÇÜNCÜ ŞAHIS':'BİRİNCİ ŞAHIS';document.querySelector('#camera').textContent='◉ Kamera: '+(third?'3.':'1.')+' şahıs';}
 function leave(){playing=false;document.querySelector('#gamebar').style.display='none';document.querySelector('#progressHud').style.display='none';document.querySelector('#gamepanel').classList.remove('open');document.querySelector('#hero').style.display='block';document.querySelector('#bottom').style.display='flex';document.querySelector('#vignette').style.display='block';document.querySelector('#gameui').style.display='none';document.exitPointerLock?.()}
-function switchCamera(){third=!third;playerGroup.children.forEach(part=>{if(part.isMesh&&part.position.y>=1.9)part.visible=third});document.querySelector('#crosshair').style.display=third?'none':'block';document.querySelector('#modeLabel').textContent=third?'ÜÇÜNCÜ ŞAHIS':'BİRİNCİ ŞAHIS';document.querySelector('#camera').textContent='◉ Kamera: '+(third?'3.':'1.')+' şahıs'}
+function switchCamera(){third=!third;if(!third){playerGroup.visible=false;armPivots[1].remove(swordModel);camera.add(swordModel);swordModel.position.set(.48,-.43,-.78);swordModel.rotation.set(-.18,-.28,-.28)}else{camera.remove(swordModel);armPivots[1].add(swordModel);swordModel.position.set(.08,-.64,-.04);swordModel.rotation.set(0,0,0);playerGroup.visible=true}document.querySelector('#crosshair').style.display=third?'none':'block';document.querySelector('#modeLabel').textContent=third?'ÜÇÜNCÜ ŞAHIS':'BİRİNCİ ŞAHIS';document.querySelector('#camera').textContent='◉ Kamera: '+(third?'3.':'1.')+' şahıs'}
 document.querySelector('#play').onclick=()=>{enter();showModal('Yıldız Çayırı’na hoş geldin','WASD ile hareket et, fareyle etrafa bak. Boşluk ile zıpla. C tuşuyla kamera görünümünü değiştir. Tam ekran deneyim için sahneye tıkla.')};
 document.querySelector('#about').onclick=()=>showModal('WORLDIA nedir?','WORLDIA, keşif, macera ve yaratıcılık üzerine kurulu özgün bir fantastik evren. Bu sürüm ilk oynanabilir 3D prototiptir; yeni bölgeler, görevler, karakterler ve çok oyunculu sistem sonraki geliştirme adımlarında eklenecek.');
 document.querySelector('#modalOk').onclick=()=>{document.querySelector('#modal').classList.remove('open');if(playing)renderer.domElement.requestPointerLock?.()};
