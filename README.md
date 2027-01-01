@@ -1,5 +1,8 @@
 # WORLDIA
 
+**Vercel website:** https://worldia-acme-ce8.vercel.app  
+**Browser play page:** https://worldia-acme-ce8.vercel.app/play.html
+
 **WORLDIA is a native 3D fantasy exploration game for Windows.** The main project is built with Godot 4.8; it is not a website project.
 
 ## Windows downloads
